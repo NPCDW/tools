@@ -31,8 +31,8 @@ const tools = [
         description: '将 PDF 按页导出为高清图片', keywords: 'png 批量转换'
     },
     {
-        name: '编解码', category: '开发工具', path: 'encode/', icon: 'code', color: '#6aa8ff',
-        description: 'Base64、URL、Hex 编码与解码', keywords: 'decode 十六进制'
+        name: '编解码', category: ['开发工具', '图片处理'], path: 'encode/', icon: 'code', color: '#6aa8ff',
+        description: 'Base64、URL、Hex 文本编解码，支持图片 Base64', keywords: 'decode 十六进制 图片转Base64 Base64转图片 Data URL'
     },
     {
         name: '字符串转换', category: '文本处理', path: 'StringConversion/', icon: 'letter-case', color: '#ffbb62',
@@ -154,7 +154,7 @@ const app = Vue.createApp({
         results() {
             const source = this.category === categories[0].name
                 ? this.sectionTools
-                : this.sectionTools.filter(tool => tool.category === this.category)
+                : this.sectionTools.filter(tool => [tool.category].flat().includes(this.category))
             return searchTools(source, this.query)
         },
         choices() {

@@ -6,11 +6,42 @@
     <title>编解码</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
+    <link rel="stylesheet" href="../fonts/icons.css" />
     <link rel="stylesheet" href="../tool-theme.css" />
+    <link rel="stylesheet" href="../image-tools.css" />
+    <style>
+        .box-card .el-radio-group { gap: 8px; }
+        .box-card .el-radio { margin: 0; }
+        .image-codec {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            --preview-height: clamp(200px, 30vw, 320px);
+        }
+        .image-codec .image-preview, .image-codec textarea {
+            box-sizing: border-box;
+            height: var(--preview-height);
+        }
+        .image-codec header, .image-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .image-codec header { height: 32px; margin-bottom: 10px; }
+        .image-codec h2 { margin: 0; font-size: 15px; }
+        .image-actions { flex-wrap: wrap; margin-top: 12px; }
+        .image-actions .el-button { margin: 0; }
+        .image-codec .image-error { margin: 12px 0 0; font-size: 14px; }
+        @media (max-width: 720px) {
+            .image-codec { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
     <script src="../lib/crypto-js-4.1.1/crypto-js.js"></script>
+    <script src="./image-base64.js"></script>
 </head>
 <body>
 <div id="el" class="tool-page" v-cloak>
@@ -21,20 +52,65 @@
                 <el-radio label="base64" border>BASE64</el-radio>
                 <el-radio label="url" border>URL</el-radio>
                 <el-radio label="hex" border>HEX</el-radio>
+                <el-radio label="image" border>图片 Base64</el-radio>
             </el-radio-group>
         </el-row>
-        <el-row>
-            <el-input v-model="encode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要编码的字符串"></el-input>
-        </el-row>
-        <el-row justify="center">
-            <el-button type="primary" @click="encode_src()"><el-icon><Bottom /></el-icon><span>编码</span></el-button>
-            <el-button @click="decode_src()"><el-icon><Top /></el-icon><span>解码</span></el-button>
-        </el-row>
-        <el-row>
-            <el-input v-model="decode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要解码的字符串"></el-input>
-        </el-row>
+        <image-base64 v-show="encoded_radio === 'image'"></image-base64>
+        <template v-if="encoded_radio !== 'image'">
+            <el-row>
+                <el-input v-model="encode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要编码的字符串"></el-input>
+            </el-row>
+            <el-row justify="center">
+                <el-button type="primary" @click="encode_src()"><el-icon><Bottom /></el-icon><span>编码</span></el-button>
+                <el-button @click="decode_src()"><el-icon><Top /></el-icon><span>解码</span></el-button>
+            </el-row>
+            <el-row>
+                <el-input v-model="decode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要解码的字符串"></el-input>
+            </el-row>
+        </template>
     </el-card>
 </div>
+<template id="image-base64">
+    <div class="image-codec">
+        <section>
+            <header>
+                <h2><i class="ti ti-photo" aria-hidden="true"></i>图片</h2>
+                <a v-if="preview" :href="preview.url" :download="preview.name">
+                    <i class="ti ti-download" aria-hidden="true"></i>下载图片
+                </a>
+            </header>
+            <label class="image-preview image-picker" @dragover.prevent @drop.prevent="dropImage">
+                <template v-if="preview">
+                    <img :src="preview.url" :alt="preview.name">
+                    <span class="replace-image">更换图片</span>
+                </template>
+                <template v-else>
+                    <i class="ti ti-photo-up" aria-hidden="true"></i>
+                    <strong>选择图片并编码</strong>
+                    <span role="status">{{ busy ? '正在读取图片…' : '或将图片拖到这里' }}</span>
+                </template>
+                <input type="file" accept="image/*" @change="selectImage" aria-label="选择图片并编码">
+            </label>
+            <div v-if="preview" class="image-details">
+                <strong>{{ preview.name }}</strong><span>{{ preview.dimensions }}</span><span>{{ preview.type }}</span>
+            </div>
+        </section>
+        <section>
+            <header>
+                <h2><i class="ti ti-code" aria-hidden="true"></i>Base64</h2>
+                <el-button link @click="clear">清空</el-button>
+            </header>
+            <el-input ref="input" type="textarea" resize="none" spellcheck="false" aria-label="图片 Base64"
+                      v-model="text" @input="resetPreview" placeholder="粘贴图片的 Base64 字符串或 data:image/…;base64,…"></el-input>
+            <div class="image-actions">
+                <el-button type="primary" :disabled="busy || !text" @click="decodeImage">解码为图片</el-button>
+                <el-checkbox v-if="preview" :model-value="text.startsWith('data:')" @change="togglePrefix">Data URL 前缀</el-checkbox>
+                <el-button :disabled="!text" @click="copy"><i class="ti ti-copy" aria-hidden="true"></i>复制</el-button>
+            </div>
+            <p v-if="error" class="image-error" role="alert">{{ error }}</p>
+        </section>
+    </div>
+</template>
 </body>
 <script>
 const app = Vue.createApp({
@@ -72,6 +148,7 @@ const app = Vue.createApp({
     }
 })
 app.use(ElementPlus);
+app.component('image-base64', ImageBase64)
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
     app.component(key, component)
 }
