@@ -1,0 +1,68 @@
+/* Use the viewer's own UI variables so that PDF pages keep their original colors. */
+@media (forced-colors: none) {
+  :root {
+    --main-color: #eef4ff;
+    --body-bg-color: #080c15;
+    --toolbar-bg-color: #101826;
+    --toolbar-border-color: #253346;
+    --toolbar-icon-bg-color: var(--main-color);
+    --toolbar-icon-hover-bg-color: #56e6ff;
+    --progressBar-color: var(--toolbar-icon-hover-bg-color);
+    --progressBar-indeterminate-bg-color: var(--toolbar-bg-color);
+    --progressBar-indeterminate-blend-color: #246074;
+    --scrollbar-color: #32455d;
+    --scrollbar-bg-color: var(--body-bg-color);
+    --button-hover-color: #1a3142;
+    --toggled-btn-color: var(--toolbar-icon-hover-bg-color);
+    --toggled-btn-bg-color: #174050;
+    --toggled-hover-active-btn-color: #246074;
+    --dropdown-btn-bg-color: #182438;
+    --separator-color: #32455d;
+    --field-color: var(--main-color);
+    --field-bg-color: #0b1320;
+    --field-border-color: var(--separator-color);
+    --findbar-nextprevious-btn-bg-color: var(--dropdown-btn-bg-color);
+    --sidebar-narrow-bg-color: #101826f5;
+    --sidebar-toolbar-bg-color: var(--toolbar-bg-color);
+    --sidebaritem-bg-color: var(--button-hover-color);
+    --treeitem-color: #cedbea;
+    --treeitem-hover-color: var(--main-color);
+    --treeitem-selected-color: var(--main-color);
+    --treeitem-selected-bg-color: var(--toggled-btn-bg-color);
+    --doorhanger-bg-color: var(--toolbar-bg-color);
+    --doorhanger-border-color: var(--separator-color);
+    --doorhanger-hover-color: var(--main-color);
+    --doorhanger-hover-bg-color: var(--button-hover-color);
+    --doorhanger-separator-color: var(--separator-color);
+    --overlay-button-bg-color: var(--dropdown-btn-bg-color);
+    --overlay-button-hover-bg-color: var(--button-hover-color);
+    --loading-icon: url(images/loading-dark.svg);
+  }
+}
+
+#mainContainer { min-width: 0; }
+#choosePdf {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(86%, 520px);
+  height: min(78%, 260px);
+  padding: 12px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px dashed #355772;
+  border-radius: 14px;
+  color: var(--main-color);
+  background: radial-gradient(#94a3b820 1px, transparent 1px) 0 0 / 16px 16px var(--toolbar-bg-color);
+  cursor: pointer;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+#viewer:empty + #choosePdf { display: flex; }
+#choosePdf:hover, #choosePdf:focus-visible { border-color: var(--toolbar-icon-hover-bg-color); }
+#choosePdf:focus-visible { outline: 2px solid var(--toolbar-icon-hover-bg-color); outline-offset: 3px; }
+#choosePdf .ti { color: #ff808b; font-size: 42px; }
+#choosePdf strong { font-size: 17px; }
+#choosePdf span { color: #a9bad0; }

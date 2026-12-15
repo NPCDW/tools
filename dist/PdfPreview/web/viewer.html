@@ -25,10 +25,12 @@ See https://github.com/adobe-type-tools/cmap-resources
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <meta name="google" content="notranslate">
-    <title>PDF.js viewer</title>
+    <title>PDF 预览</title>
 
 
     <link rel="stylesheet" href="viewer.css">
+    <link rel="stylesheet" href="../../fonts/icons.css">
+    <link rel="stylesheet" href="theme.css" media="screen">
 
 
 <!-- This snippet is used in production (included from viewer.html) -->
@@ -290,6 +292,11 @@ See https://github.com/adobe-type-tools/cmap-resources
 
         <div id="viewerContainer" tabindex="0">
           <div id="viewer" class="pdfViewer"></div>
+          <button id="choosePdf" type="button" lang="zh-CN" onclick="document.getElementById('openFile').click()">
+            <i class="ti ti-file-type-pdf" aria-hidden="true"></i>
+            <strong>打开 PDF 文件</strong>
+            <span>或将文件拖到这里</span>
+          </button>
         </div>
 
         <div id="errorWrapper" hidden='true'>

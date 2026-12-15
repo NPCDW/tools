@@ -1,42 +1,68 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>UUID</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUID 与雪花 ID 生成器</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
+    <link rel="stylesheet" href="../tool-theme.css" />
+    <style>
+        .tool-page { max-width: 920px; }
+        .tool-panel + .tool-panel { margin-top: 20px; }
+        h2, .controls, .actions { display: flex; align-items: center; }
+        h2 { margin: 0; gap: 10px; font-size: 20px; font-weight: 600; }
+        h2 .el-icon { color: var(--tool-primary); }
+        output {
+            display: block;
+            margin: 20px 0;
+            padding: clamp(14px, 2.4vw, 22px);
+            background: var(--tool-bg);
+            border: 1px solid var(--tool-border);
+            border-radius: 10px;
+            color: var(--tool-primary);
+            font: 500 clamp(17px, 3.2vw, 26px)/1.45 var(--tool-mono);
+            overflow-wrap: anywhere;
+            user-select: all;
+        }
+        .controls { flex-wrap: wrap; gap: 14px; }
+        .actions { margin-left: auto; justify-content: flex-end; }
+        .el-button .el-icon { font-size: 16px; }
+        @media (max-width: 580px) {
+            .actions { width: 100%; }
+            .el-button { flex: 1; height: 40px; }
+        }
+    </style>
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
 </head>
 <body>
-<div id="el">
-    <div>
-        <div style="width: 100%;text-align: center;font-size: 20px;margin-top: 100px">
-            {{ guid }}
-        </div>
-        <el-row justify="center" style="margin: 10px">
-            <el-radio-group v-model="caseSensitive" style="margin-right: 10px">
-                <el-radio-button label="A"></el-radio-button>
-                <el-radio-button label="a"></el-radio-button>
+<main id="el" class="tool-page" v-cloak>
+    <section class="tool-panel" aria-labelledby="uuid-title">
+        <h2 id="uuid-title"><el-icon><tickets /></el-icon>UUID v4</h2>
+        <output aria-labelledby="uuid-title">{{ guid }}</output>
+        <div class="controls">
+            <el-radio-group v-model="caseSensitive" aria-label="字母大小写">
+                <el-radio-button label="A">大写</el-radio-button>
+                <el-radio-button label="a">小写</el-radio-button>
             </el-radio-group>
-            <el-checkbox v-model="separator" label="去分隔符" border></el-checkbox>
-        </el-row>
-        <div style="width: 100%;text-align: center;font-size: 20px;margin-top: 10px">
-            <el-button @click="generateGuid()" type="success" title="重新生成" circle><el-icon><Refresh /></el-icon></el-button>
-            <el-button @click="copyText(guid)" type="primary" title="复制" circle><el-icon><Check /></el-icon></el-button>
+            <el-checkbox v-model="separator" label="去分隔符"></el-checkbox>
+            <div class="actions">
+                <el-button @click="generateGuid()"><el-icon><refresh /></el-icon><span>重新生成</span></el-button>
+                <el-button @click="copyText(guid)" type="primary"><el-icon><copy-document /></el-icon><span>复制</span></el-button>
+            </div>
         </div>
-    </div>
-    <div>
-        <div style="width: 100%;text-align: center;font-size: 20px;margin-top: 100px">
-            {{ snowflakeId }}
+    </section>
+    <section class="tool-panel" aria-labelledby="snowflake-title">
+        <h2 id="snowflake-title"><el-icon><timer /></el-icon>雪花 ID</h2>
+        <output aria-labelledby="snowflake-title">{{ snowflakeId }}</output>
+        <div class="actions">
+            <el-button @click="snowflakeId = snowflake.nextId()"><el-icon><refresh /></el-icon><span>重新生成</span></el-button>
+            <el-button @click="copyText(snowflakeId)" type="primary"><el-icon><copy-document /></el-icon><span>复制</span></el-button>
         </div>
-        <el-row justify="center" style="margin: 10px">
-            <el-button @click="snowflakeId = snowflake.nextId()" type="success" title="重新生成" circle><el-icon><Refresh /></el-icon></el-button>
-            <el-button @click="copyText(snowflakeId)" type="primary" title="复制" circle><el-icon><Check /></el-icon></el-button>
-        </el-row>
-    </div>
-</div>
+    </section>
+</main>
 </body>
 <script src="../lib/BigInteger.min.js"></script>
 <script src="js/snowflake.js"></script>

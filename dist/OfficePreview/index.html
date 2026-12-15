@@ -1,39 +1,44 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>OfficePreview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office 预览</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
+    <link rel="stylesheet" href="../tool-theme.css" />
+    <style>
+        .tool-page { max-width: 850px; }
+        .tool-panel { display: grid; gap: 16px; }
+        .tool-panel > * { min-width: 0; }
+        output { color: var(--tool-muted); overflow-wrap: anywhere; font: 14px/1.6 var(--tool-mono); }
+        .providers { display: flex; gap: 12px; flex-wrap: wrap; }
+        .providers a {
+            background: var(--el-color-primary-light-9);
+            border: 1px solid var(--el-color-primary-light-7);
+            border-radius: 8px;
+            padding: 10px 15px;
+            text-decoration: none;
+        }
+        .providers a:hover { border-color: var(--tool-primary); }
+    </style>
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
 </head>
-<body style="padding: 0;margin: 0">
-<div id="el" style="text-align: center;padding: 40px">
-    <div style="color: #F56C6C;text-align: center;font-size: 12px;padding:5px 0 5px 0;width: 100%">需输入公网地址（非局域网地址）</div>
-    <div>
-        <el-input type="text" v-model="onlineUrl" style="width: 100%" ref="input" />
+<body>
+<main id="el" class="tool-page" v-cloak>
+    <div class="tool-panel">
+        <label for="document-url">Office 文档的公网地址</label>
+        <el-input id="document-url" type="text" v-model="onlineUrl" ref="input" placeholder="https://"></el-input>
+        <el-switch v-model="encode" active-text="URL 编码"></el-switch>
+        <output v-if="finalUrl">{{ finalUrl }}</output>
+        <div class="providers">
+            <a :href="'https://view.officeapps.live.com/op/view.aspx?src=' + finalUrl" target="_blank" rel="noopener">微软在线预览 ↗</a>
+            <a :href="'https://docs.google.com/viewer?url=' + finalUrl" target="_blank" rel="noopener">谷歌在线预览 ↗</a>
+        </div>
     </div>
-    <div style="margin-top: 20px;height: 40px">
-        <el-switch v-model="encode" active-text="编码"></el-switch>
-    </div>
-    <div style="min-height: 100px;word-break: break-all;white-space: normal;">
-        {{ finalUrl }}
-    </div>
-    <p style="height: 100px">
-        <el-tag>微软在线预览</el-tag>
-        <a :href="'https://view.officeapps.live.com/op/view.aspx?src=' + finalUrl" target="_blank">
-            https://view.officeapps.live.com/op/view.aspx?src=
-        </a>
-    </p>
-    <p style="height: 100px">
-        <el-tag type="success">谷歌在线预览</el-tag>
-        <a :href="'https://docs.google.com/viewer?url=' + finalUrl" target="_blank">
-            https://docs.google.com/viewer?url=
-        </a>
-    </p>
-</div>
+</main>
 </body>
 <script>
     const app = Vue.createApp({

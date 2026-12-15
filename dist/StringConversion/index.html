@@ -1,36 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>UUID</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字符串转换</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
-    <style>
-        .el-row {
-            margin-bottom: 20px;
-        }
-        .el-row:last-child {
-            margin-bottom: 0;
-        }
-        input, textarea {
-            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace !important;
-        }
-    </style>
+    <link rel="stylesheet" href="../tool-theme.css" />
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
 </head>
 <body>
-<div id="el">
+<div id="el" class="tool-page" v-cloak>
     <el-card class="box-card">
         <el-row>大小写转换</el-row>
         <el-row>
             <el-input v-model="src_str" placeholder="输入你想要转换的字符串">
                 <template #prepend>原字符串</template>
             </el-input>
-        </el-row>
-        <el-row justify="center">
-            <el-button type="primary" circle><el-icon><Bottom /></el-icon></el-button>
         </el-row>
         <el-row>
             <el-input v-model="target_str1" readonly placeholder="全部大写">
@@ -63,7 +51,7 @@
             </el-input>
         </el-row>
     </el-card>
-    <el-card class="box-card" style="margin-top: 8px">
+    <el-card class="box-card">
         <el-row>驼峰 / 横线 / 下划线</el-row>
         <el-row>
             <el-input v-model="str1" placeholder="驼峰">
@@ -81,7 +69,7 @@
             </el-input>
         </el-row>
     </el-card>
-    <el-card class="box-card" style="margin-top: 8px">
+    <el-card class="box-card">
         <el-row>数字转人民币金额大写</el-row>
         <el-row>
             <el-input v-model="amountNumber" placeholder="金额数字">

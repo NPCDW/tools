@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>UUID</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 模拟数据</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
+    <link rel="stylesheet" href="../tool-theme.css" />
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
 </head>
 <body>
-<div id="el">
-    <div style="margin: 10px">
-        <el-input v-model="sourceJson" type="textarea" :autosize="{ minRows: 6, maxRows: 20 }" />
+<main id="el" class="tool-page" v-cloak>
+    <div class="tool-panel text-conversion">
+        <div>
+            <label for="source-json">原始 JSON</label>
+            <el-input id="source-json" v-model="sourceJson" type="textarea" placeholder="输入 JSON 数据"
+                      :autosize="{ minRows: 6, maxRows: 20 }" @input="error = ''"></el-input>
+            <p v-if="error" role="alert">{{ error }}</p>
+        </div>
+        <el-button @click="convert" type="primary">生成模拟数据</el-button>
+        <div>
+            <label for="mock-json">模拟结果</label>
+            <el-input id="mock-json" v-model="targetJson" type="textarea" :autosize="{ minRows: 6, maxRows: 20 }"></el-input>
+        </div>
     </div>
-    <div style="text-align: center">
-        <el-button @click="convert" type="primary">mock</el-button>
-    </div>
-    <div style="margin: 10px">
-        <el-input v-model="targetJson" type="textarea" :autosize="{ minRows: 6, maxRows: 20 }" />
-    </div>
-</div>
+</main>
 </body>
 <script>
     const app = Vue.createApp({
@@ -29,20 +35,23 @@
             return {
                 sourceJson: "",
                 targetJson: "",
+                error: '',
             }
         },
         methods: {
             convert() {
-                let sourceJson = JSON.parse(this.sourceJson)
-                const targetJson = this.randomize(sourceJson)
-                this.targetJson = JSON.stringify(targetJson, null, 4)
+                try {
+                    const source = JSON.parse(this.sourceJson)
+                    this.targetJson = JSON.stringify(this.randomize(source), null, 4)
+                } catch {
+                    this.targetJson = ''
+                    this.error = '请输入有效的 JSON 数据'
+                }
             },
             randomize(obj) {
                 if (typeof obj === 'object' && obj !== null) {
-                    for (let key in obj) {
-                        if (obj.hasOwnProperty(key)) {
-                            obj[key] = this.randomize(obj[key]);
-                        }
+                    for (const key of Object.keys(obj)) {
+                        obj[key] = this.randomize(obj[key]);
                     }
                 } else if (typeof obj === 'boolean') {
                     // 随机改变布尔值

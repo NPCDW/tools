@@ -1,14 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>语音合成</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本转语音</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
+    <link rel="stylesheet" href="../tool-theme.css" />
+    <style>
+        .providers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+        .providers + .providers { margin-top: 24px; }
+        .providers a {
+            display: flex;
+            justify-content: space-between;
+            border-radius: 12px;
+            padding: 20px;
+            background: var(--tool-panel);
+            border: 1px solid var(--tool-border);
+            text-decoration: none;
+            color: var(--tool-text);
+        }
+        .providers a::after { content: '↗'; color: var(--tool-primary); }
+        .providers a:hover { border-color: var(--tool-primary); }
+    </style>
 </head>
-<body style="margin: 0; padding: 40px;">
-<h1>文本转语音（TTS）</h1>
-<div style="display: flex;justify-content: space-between;flex-direction: column;flex-wrap: wrap;">
+<body class="tool-page">
+<h1 style="font-size: 21px; margin: 0 0 20px">文本转语音服务</h1>
+<div class="providers">
     <a href="https://ai.aliyun.com/nls/tts" target="_blank">阿里云</a>
     <a href="https://cloud.tencent.com/product/tts" target="_blank">腾讯云</a>
     <a href="https://www.huaweicloud.com/ei/experiencespace/sis.html" target="_blank">华为云</a>
@@ -19,11 +37,11 @@
     <a href="https://www.aicloud.com/dev/ability/index.html?key=tts#ability-experience" target="_blank">灵云开放平台</a>
     <a href="https://peiyin.wozhiyi.com/newproduction.html" target="_blank">知意配音网</a>
 </div>
-<div style="margin-top: 40px;display: flex;justify-content: space-between;flex-direction: column;flex-wrap: wrap;">
+<div class="providers">
     <a href="https://cloud.google.com/text-to-speech" target="_blank">Google Cloud</a>
     <a href="https://azure.microsoft.com/zh-cn/services/cognitive-services/text-to-speech/#overview" target="_blank">Microsoft Azure</a>
     <a href="https://www.ibm.com/demos/live/tts-demo/self-service/home" target="_blank">IBM Cloud</a>
 </div>
-<div style="margin-top: 40px;color: #AAAAAA;font-size: 12px">*注：以上排名不分先后</div>
+<p style="color: var(--tool-muted); font-size: 13px">以上排名不分先后</p>
 </body>
 </html>

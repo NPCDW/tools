@@ -1,36 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>UUID</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加解密</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
-    <style>
-        .el-row {
-            margin-bottom: 20px;
-        }
-        .el-row:last-child {
-            margin-bottom: 0;
-        }
-        input, textarea {
-            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace !important;
-        }
-    </style>
+    <link rel="stylesheet" href="../tool-theme.css" />
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
     <script src="../lib/crypto-js-4.1.1/crypto-js.js"></script>
 </head>
 <body>
-<div id="el">
-    <el-card class="box-card" style="margin-top: 8px">
+<div id="el" class="tool-page" v-cloak>
+    <el-card class="box-card">
         <el-row align="middle">
             <span>信息摘要</span>
-            <el-radio-group v-model="message_digest_radio" size="small" style="margin-left: 20px">
+            <el-radio-group v-model="message_digest_radio" size="small">
                 <el-radio label="hash" border>Hashing</el-radio>
                 <el-radio label="hmac" border>HMAC</el-radio>
             </el-radio-group>
-            <el-input v-model="message_digest_key" v-show="message_digest_key_show" placeholder="输入加密秘钥" style="width: 350px;margin-left: 20px;height: 24px">
+            <el-input v-model="message_digest_key" v-show="message_digest_key_show" placeholder="输入加密秘钥">
                 <template #prepend>Key</template>
             </el-input>
         </el-row>
@@ -60,16 +51,16 @@
             </el-input>
         </el-row>
     </el-card>
-    <el-card class="box-card" style="margin-top: 8px">
-        <el-row>
+    <el-card class="box-card">
+        <el-row align="middle">
             <span>AES</span>
-            <el-input v-model="aes_key" placeholder="输入AES Key" style="width: 350px;margin-left: 20px;height: 24px">
+            <el-input v-model="aes_key" placeholder="输入AES Key">
                 <template #prepend>Key</template>
             </el-input>
-            <el-input v-model="aes_iv" placeholder="输入AES IV" style="width: 350px;margin-left: 20px;height: 24px">
+            <el-input v-model="aes_iv" placeholder="输入AES IV">
                 <template #prepend>IV</template>
             </el-input>
-            <el-input v-model="aes_model" placeholder="输入AES模式" style="width: 350px;margin-left: 20px;height: 24px" disabled="disabled">
+            <el-input v-model="aes_model" placeholder="输入AES模式" disabled="disabled">
                 <template #prepend>Model</template>
             </el-input>
         </el-row>
@@ -77,8 +68,8 @@
             <el-input v-model="aes_encode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要加密的字符串"></el-input>
         </el-row>
         <el-row justify="center">
-            <el-button type="primary" circle @click="aes_encode_src()"><el-icon><Bottom /></el-icon></el-button>
-            <el-button type="primary" circle @click="aes_decode_src()"><el-icon><Top /></el-icon></el-button>
+            <el-button type="primary" @click="aes_encode_src()"><el-icon><Bottom /></el-icon><span>加密</span></el-button>
+            <el-button @click="aes_decode_src()"><el-icon><Top /></el-icon><span>解密</span></el-button>
         </el-row>
         <el-row>
             <el-input v-model="aes_decode_src_str" type="textarea" :autosize="{ minRows: 6 }" placeholder="输入你想要解密的字符串"></el-input>

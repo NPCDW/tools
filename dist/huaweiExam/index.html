@@ -1,33 +1,32 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="zh-CN" class="dark">
 <head>
     <meta charset="UTF-8">
-    <title>UUID</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华为云题目</title>
     <link rel="stylesheet" href="../lib/vue3/element-plus.index.css" />
     <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css" />
-    <style>
-        .el-row {
-            margin-bottom: 20px;
-        }
-        .el-row:last-child {
-            margin-bottom: 0;
-        }
-        input, textarea {
-            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace !important;
-        }
-    </style>
+    <link rel="stylesheet" href="../tool-theme.css" />
     <script src="../lib/vue3/vue.global.prod.js"></script>
     <script src="../lib/vue3/element-plus.index.full.js"></script>
     <script src="../lib/vue3/element-plus.index.iife.min.js"></script>
 </head>
 <body>
-<div id="el">
-    <el-input v-model="exam_json" style="width: 100%;" :rows="20" type="textarea" placeholder="[{type:'',content:''},{},{}]"></el-input>
-    <div style="margin: 10px 0;text-align: center">
+<main id="el" class="tool-page" v-cloak>
+    <div class="tool-panel text-conversion">
+        <div>
+            <label for="exam-json">题目 JSON</label>
+            <el-input id="exam-json" v-model="exam_json" type="textarea" :autosize="{ minRows: 6, maxRows: 20 }"
+                      placeholder='[{"type":0,"content":"题目","options":[{"optionContent":"选项"}]}]' @input="error = ''"></el-input>
+            <p v-if="error" role="alert">{{ error }}</p>
+        </div>
         <el-button type="primary" @click="extract()">提取</el-button>
+        <div>
+            <label for="exam-text">提取结果</label>
+            <el-input id="exam-text" v-model="exam_text" type="textarea" :autosize="{ minRows: 6, maxRows: 20 }"></el-input>
+        </div>
     </div>
-    <el-input v-model="exam_text" style="width: 100%;" :rows="20" type="textarea"></el-input>
-</div>
+</main>
 </body>
 <script>
     const app = Vue.createApp({
@@ -35,10 +34,25 @@
             return {
                 exam_json: "",
                 exam_text: "",
+                error: '',
             }
         },
         methods: {
             extract() {
+                this.exam_text = ''
+                let questions
+                try {
+                    questions = JSON.parse(this.exam_json)
+                } catch {
+                    this.error = '请输入有效的 JSON 数据'
+                    return
+                }
+                if (!Array.isArray(questions) || !questions.length || questions.some(exam =>
+                    !exam?.content || !Array.isArray(exam.options) || exam.options.some(option => option?.optionContent == null)
+                )) {
+                    this.error = '请提供题目数组，每道题需包含题干 content 和选项列表 options'
+                    return
+                }
                 this.exam_text = '角色扮演：你正在参加华为云微认证考试\n' +
                     '要求：通过华为云认证考试\n' +
                     '我会给你一些题目，请直接输出答案，不要出现题目分析过程，也不要出现其他无关内容。\n' +
@@ -46,8 +60,7 @@
                     '单选题请给出正确的选项编号，例如：2\n' +
                     '多选题请给出所有正确选项的编号，用空格隔开，例如：1 2 3 4\n'
                 let index = 0
-                let exam_json_format = JSON.parse(this.exam_json)
-                for (let exam of exam_json_format) {
+                for (let exam of questions) {
                     index++
                     let type
                     if (exam["type"] == 2) {
@@ -57,7 +70,7 @@
                     } else if (exam["type"] == 1) {
                         type = "多选题"
                     }
-                    this.exam_text += index + ". (判断题)" + exam["content"] + "\n"
+                    this.exam_text += index + ". (" + (type || '题目') + ")" + exam["content"] + "\n"
                     let options_index = 0
                     for (let options of exam["options"]) {
                         options_index++

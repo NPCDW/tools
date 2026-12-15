@@ -1,7 +1,7 @@
 <template>
   <div style="display: flex;margin: 40px;">
     <div class="outline outline-offset-2 outline-1 outline-indigo-500/100" style="height: 800px;min-width:550px;position:relative; z-index:999">
-      <embed v-show="pdfSrc" :src="pdfSrc" type="application/pdf" style="overflow: auto; width: 100%; height: 100%; background-color: black"/>
+      <iframe v-if="pdfSrc" title="PDF 预览" :src="'../../PdfPreview/web/viewer.html?file=' + encodeURIComponent(pdfSrc)"></iframe>
     </div>
     <div style="margin: 40px;">
       <el-upload action="#" list-type="picture-card" :auto-upload="false" accept="image/*" v-model:file-list="fileList"
@@ -110,6 +110,7 @@
         </div>
         <div style="margin-top: 20px;">
           <el-button type="primary" @click="convert" :loading="loading">导出PDF</el-button>
+          <a v-if="pdfSrc" class="el-button" :href="pdfSrc" download="images.pdf">下载 PDF</a>
         </div>
       </div>
     </div>
@@ -171,6 +172,10 @@ function convert() : void {
   if (fileList.value.length === 0) {
     ElMessage.warning('请先上传至少一张图片')
     return;
+  }
+  if (pdfSrc.value) {
+    URL.revokeObjectURL(pdfSrc.value)
+    pdfSrc.value = undefined
   }
   loading.value = true
   let allPromise = []
