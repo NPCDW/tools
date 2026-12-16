@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>时间戳转换</title>
+    <link rel="stylesheet" href="../lib/vue3/element-plus.index.css">
+    <link rel="stylesheet" href="../lib/vue3/element-plus.css-vars.css">
+    <link rel="stylesheet" href="../fonts/icons.css">
+    <link rel="stylesheet" href="../tool-theme.css">
+    <style>
+        .tool-header, .field-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .tool-header { margin-bottom: 24px; }
+        h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .tool-header p { margin: 8px 0 0; color: var(--tool-muted); font-size: 14px; }
+        .time-zone { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .time-zone .el-select { width: 240px; }
+        .converters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .tool-panel { min-width: 0; }
+        h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font-size: 18px; font-weight: 600; }
+        h2 .ti { color: var(--tool-primary); font-size: 22px; }
+        .field-header { min-height: 32px; margin-bottom: 8px; }
+        .field-header label, .result label { font-size: 14px; font-weight: 500; }
+        .field-header .el-button { padding: 0; }
+        .unit-picker { margin: 12px 0 0; }
+        .el-input__inner { font-family: var(--tool-mono); font-size: 14px; }
+        .hint { margin: 12px 0 0; color: var(--tool-muted); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+        .error { margin: 12px 0 0; color: #ff99a2; font-size: 13px; line-height: 1.7; }
+        .results { display: grid; gap: 20px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--tool-border); }
+        .result label { display: block; margin-bottom: 10px; }
+        .result .el-input__inner { color: var(--tool-primary); }
+        .result .el-input-group__append { padding: 0 16px; }
+        @media (max-width: 860px) {
+            .converters { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .time-zone { width: 100%; }
+            .time-zone .el-select { flex: 1; width: auto; }
+        }
+    </style>
+    <script defer src="../lib/vue3/vue.global.prod.js"></script>
+    <script defer src="../lib/vue3/element-plus.index.full.js"></script>
+    <script defer src="./timestamp.js"></script>
+</head>
+<body>
+<main id="el" class="tool-page" v-cloak>
+    <header class="tool-header">
+        <div>
+            <h1>时间戳转换</h1>
+            <p>输入后自动转换，支持秒和毫秒。</p>
+        </div>
+        <div class="time-zone">
+            <label for="time-zone">时区</label>
+            <el-select id="time-zone" v-model="timeZone" aria-label="时区">
+                <el-option :label="'本地时间（' + localTimeZone + '）'" value="local"></el-option>
+                <el-option label="UTC" value="utc"></el-option>
+                <el-option label="北京时间（UTC+08:00）" value="beijing"></el-option>
+            </el-select>
+        </div>
+    </header>
+    <div class="converters">
+        <section class="tool-panel" aria-labelledby="timestamp-title">
+            <h2 id="timestamp-title"><i class="ti ti-clock" aria-hidden="true"></i>时间戳 → 日期时间</h2>
+            <div class="field-header">
+                <label for="timestamp-input">时间戳</label>
+                <el-button link type="primary" @click="useCurrentTimestamp">填入当前时间戳</el-button>
+            </div>
+            <el-input id="timestamp-input" v-model="timestampInput" clearable autocomplete="off" spellcheck="false"
+                      placeholder="输入时间戳，例如 1704067200"
+                      :aria-invalid="Boolean(timestampConversion.error)" aria-describedby="timestamp-error"></el-input>
+            <el-radio-group v-model="timestampUnit" class="unit-picker" aria-label="输入时间戳单位" size="small">
+                <el-radio-button label="s">秒（s）</el-radio-button>
+                <el-radio-button label="ms">毫秒（ms）</el-radio-button>
+            </el-radio-group>
+            <p v-if="timestampConversion.error" id="timestamp-error" class="error" role="alert">{{ timestampConversion.error }}</p>
+            <div class="results">
+                <div class="result">
+                    <label for="date-output">日期时间</label>
+                    <el-input id="date-output" ref="dateOutput" :model-value="timestampConversion.value" readonly placeholder="转换后的日期时间">
+                        <template #append>
+                            <el-button :disabled="!timestampConversion.value" aria-label="复制日期时间"
+                                       @click="copyText(timestampConversion.value, 'dateOutput')">复制</el-button>
+                        </template>
+                    </el-input>
+                    <p class="hint">{{ timeZoneLabel }}</p>
+                </div>
+            </div>
+        </section>
+        <section class="tool-panel" aria-labelledby="date-title">
+            <h2 id="date-title"><i class="ti ti-clock" aria-hidden="true"></i>日期时间 → 时间戳</h2>
+            <div class="field-header">
+                <label for="date-input">日期时间</label>
+                <el-button link type="primary" @click="useCurrentDate">填入当前日期时间</el-button>
+            </div>
+            <el-input id="date-input" v-model="dateInput" clearable autocomplete="off" spellcheck="false"
+                      placeholder="YYYY-MM-DD HH:mm:ss.SSS"
+                      :aria-invalid="Boolean(dateConversion.error)" aria-describedby="date-hint date-error"></el-input>
+            <p id="date-hint" class="hint">按{{ timeZoneLabel }}解析，可省略时间或毫秒。秒级结果向下取整。</p>
+            <p v-if="dateConversion.error" id="date-error" class="error" role="alert">{{ dateConversion.error }}</p>
+            <div class="results">
+                <div class="result">
+                    <label for="seconds-output">秒级时间戳（s）</label>
+                    <el-input id="seconds-output" ref="secondsOutput" :model-value="dateConversion.seconds" readonly placeholder="转换后的秒级时间戳">
+                        <template #append>
+                            <el-button :disabled="!dateConversion.seconds" aria-label="复制秒级时间戳"
+                                       @click="copyText(dateConversion.seconds, 'secondsOutput')">复制</el-button>
+                        </template>
+                    </el-input>
+                </div>
+                <div class="result">
+                    <label for="milliseconds-output">毫秒级时间戳（ms）</label>
+                    <el-input id="milliseconds-output" ref="millisecondsOutput" :model-value="dateConversion.milliseconds" readonly placeholder="转换后的毫秒级时间戳">
+                        <template #append>
+                            <el-button :disabled="!dateConversion.milliseconds" aria-label="复制毫秒级时间戳"
+                                       @click="copyText(dateConversion.milliseconds, 'millisecondsOutput')">复制</el-button>
+                        </template>
+                    </el-input>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

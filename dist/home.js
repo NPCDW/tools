@@ -19,6 +19,10 @@ const tools = [
         description: '生成 UUID v4 和雪花 ID', keywords: 'guid snowflake 随机 唯一标识符'
     },
     {
+        name: '时间戳转换', category: '开发工具', path: 'timestamp/', icon: 'clock', color: '#62d1ff',
+        description: '日期时间与秒、毫秒时间戳相互转换', keywords: 'timestamp unix epoch 日期 时间 时区 UTC 北京时间'
+    },
+    {
         name: 'HTML 文本比对', category: '文本处理', path: 'HtmlDiff/', icon: 'file-diff', color: '#b194ff',
         description: '对比两段 HTML，高亮显示差异', keywords: 'diff 文本比较 对照'
     },
