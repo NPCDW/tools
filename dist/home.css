@@ -287,9 +287,6 @@ dialog.picker { width: min(90vw, 480px); }
     .hero { background-size: 1600px auto; }
     .hero::before { background: linear-gradient(to top, #070b14, transparent 16%), linear-gradient(to left, #070b14 calc(50% - 800px), transparent calc(50% - 650px)); }
 }
-@media (min-width: 2000px) {
-    .tool-icon .ti { transform: translateX(.075em); }
-}
 @media (max-width: 1250px) {
     .container { width: 91%; }
     .tools { gap: 14px; }
