@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">DevBox</title>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="#122239" stroke="#a8d9ff" stroke-opacity=".16" stroke-width="1.5"/>
+  <path d="M22.5 25v-4.5a5 5 0 0 1 5-5h9a5 5 0 0 1 5 5V25" fill="none" stroke="#63edf0" stroke-linecap="round" stroke-width="4.5"/>
+  <path d="M16 25h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V29a4 4 0 0 1 4-4Z" fill="#497af5"/>
+  <path d="M16 25h32a4 4 0 0 1 4 4v4H12v-4a4 4 0 0 1 4-4Z" fill="#32cfe8"/>
+  <path d="M12.5 32h39" fill="none" stroke="#164775" stroke-width="2.5"/>
+  <rect x="21" y="38" width="5" height="8" rx="2" fill="#eaffff"/>
+  <rect x="29.5" y="38" width="5" height="8" rx="2" fill="#eaffff" fill-opacity=".88"/>
+  <rect x="38" y="38" width="5" height="8" rx="2" fill="#eaffff" fill-opacity=".76"/>
+</svg>

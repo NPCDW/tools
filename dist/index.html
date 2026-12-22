@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080c15">
     <title>DevBox · 开发者工具箱</title>
-    <link rel="icon" href="./image/prism.png">
+    <link rel="icon" type="image/svg+xml" href="./image/devbox-icon.svg">
     <link rel="stylesheet" href="./tool-theme.css">
     <link rel="stylesheet" href="./fonts/icons.css">
     <link rel="stylesheet" href="./home.css">
@@ -17,7 +17,7 @@
     <header class="site-header" @keydown.esc="closeMenu">
         <div class="container header-inner">
             <a class="brand" href="#" aria-label="DevBox 首页" @click="resetFilters">
-                <img src="./image/prism.png" width="36" height="40" alt="">
+                <img src="./image/devbox-icon.svg" width="36" height="36" alt="">
                 <span>Dev<span>Box</span></span>
             </a>
             <nav id="navigation" ref="navigation" aria-label="主要导航" :class="{ expanded: menuOpen }">
